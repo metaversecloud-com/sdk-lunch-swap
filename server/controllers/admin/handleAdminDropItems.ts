@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import {
   errorHandler,
+  logSideEffectError,
   getCredentials,
   getKeyAsset,
   Visitor,
@@ -123,7 +124,7 @@ export const handleAdminDropItems = async (req: Request, res: Response) => {
       .map((r) => (r as PromiseFulfilledResult<{ itemId: string; name: string; rarity: string }>).value);
 
     for (const r of results) {
-      if (r.status === "rejected") console.warn("Failed to drop item:", r.reason);
+      if (r.status === "rejected") logSideEffectError("handleAdminDropItems", "drop item", r.reason);
     }
 
     const foodItemsInWorld = await getFoodItemsInWorld(world, credentials);

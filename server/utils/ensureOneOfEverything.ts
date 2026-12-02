@@ -3,6 +3,7 @@ import { Credentials } from "../types/Credentials.js";
 import { DroppedAsset } from "./topiaInit.js";
 import { dropFoodItem } from "./droppedAssets/index.js";
 import { getFoodItemsInWorld } from "./getFoodItemsInWorld.js";
+import { logSideEffectError } from "./errorHandler.js";
 
 /**
  * Ensure exactly one of every food item exists in the world.
@@ -61,7 +62,7 @@ export async function ensureOneOfEverything({
       mystery: Math.random() < 0.15,
       host: hostname,
       worldSize: width && height ? { width, height } : undefined,
-    }).catch((err) => console.warn("Failed to drop item:", item.itemId, err)),
+    }).catch((err) => logSideEffectError("ensureOneOfEverything", `drop item ${item.itemId}`, err)),
   );
   await Promise.allSettled(dropPromises);
 

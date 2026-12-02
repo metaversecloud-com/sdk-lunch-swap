@@ -26,7 +26,13 @@ export const resolveFoodAsset = async (
   urlSlug: string,
   credentials: Credentials,
 ): Promise<ResolveFoodAssetResult> => {
-  const foodAsset: DroppedAssetInterface = await DroppedAsset.get(droppedAssetId, urlSlug, { credentials });
+  // The SDK throws a 404 once the asset is deleted, i.e. another player picked it up first.
+  const foodAsset: DroppedAssetInterface | null = await DroppedAsset.get(droppedAssetId, urlSlug, { credentials }).catch(
+    (error: any) => {
+      if (error?.status === 404) return null;
+      throw error;
+    },
+  );
   if (!foodAsset) {
     return { success: false, status: 409, message: "This item was already picked up" };
   }

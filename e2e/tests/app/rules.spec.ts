@@ -128,7 +128,6 @@ test.describe("item locks", () => {
 
 test.describe("failures", () => {
   test("picking up an item that's already gone says so", async ({ request, world }) => {
-    test.fail(true, "EXP-456: gone item answers 404 instead of 409");
     await seedGame(world);
 
     const response = await request.post(world.api("/pickup-item"), { data: { droppedAssetId: "food-gone" } });
