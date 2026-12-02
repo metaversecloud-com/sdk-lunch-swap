@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import {
   errorHandler,
+  logSideEffectError,
   getCredentials,
   getKeyAsset,
   getFoodItemsById,
@@ -173,7 +174,7 @@ export const handleGetGameState = async (req: Request, res: Response) => {
             hostname: req.hostname,
           }),
         )
-        .catch((err) => console.warn("Background item cleanup failed:", err));
+        .catch((err) => logSideEffectError("handleGetGameState", "background item cleanup", err));
     }
   } catch (error) {
     return errorHandler({

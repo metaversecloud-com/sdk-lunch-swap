@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import {
   errorHandler,
+  logSideEffectError,
   getCredentials,
   getKeyAsset,
   parseLeaderboard,
@@ -163,7 +164,7 @@ export const handleSubmitMeal = async (req: Request, res: Response) => {
       });
       await checkLevelBadges({ credentials, visitor, visitorInventory, level: newLevel });
     } catch (err) {
-      console.warn("Badge check failed:", err);
+      logSideEffectError("handleSubmitMeal", "badge check", err);
     }
 
     // Re-fetch inventory to include any newly awarded badges
@@ -179,7 +180,7 @@ export const handleSubmitMeal = async (req: Request, res: Response) => {
       await keyAsset.fetchDataObject();
       leaderboard = parseLeaderboard(keyAsset);
     } catch (err) {
-      console.warn("Leaderboard update failed:", err);
+      logSideEffectError("handleSubmitMeal", "leaderboard update", err);
     }
 
     // Celebration toast
@@ -218,7 +219,7 @@ export const handleSubmitMeal = async (req: Request, res: Response) => {
           droppedAsset: keyAsset,
           hostname: req.hostname,
         });
-      })().catch((err) => console.warn("Background item cleanup failed:", err));
+      })().catch((err) => logSideEffectError("handleSubmitMeal", "background item cleanup", err));
     }
     return;
   } catch (error) {

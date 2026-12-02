@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import {
   errorHandler,
+  logSideEffectError,
   getCredentials,
   getVisitor,
   grantFoodToVisitor,
@@ -131,7 +132,7 @@ export const handlePickupItem = async (req: Request, res: Response) => {
       });
       await checkLevelBadges({ credentials, visitor, visitorInventory, level: newLevel });
     } catch (err) {
-      console.warn("Badge check failed:", err);
+      logSideEffectError("handlePickupItem", "badge check", err);
     }
 
     // Re-fetch inventory to include any newly awarded badges
