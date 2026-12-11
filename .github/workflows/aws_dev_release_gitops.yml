@@ -112,6 +112,7 @@ jobs:
             REF=${{ github.ref }}
             COMMIT_HASH=${{ github.sha }}
             BUILD_TIME=${{ steps.buildtime.outputs.value }}
+            NODE_VERSION=${{ vars.node_version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           provenance: false
