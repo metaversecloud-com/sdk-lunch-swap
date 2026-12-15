@@ -1,11 +1,10 @@
-name: AWS-Build-Push-Prod
+name: AWS-Build-Push-Prod-EKS
 on:
   release:
     types: [published]
 
 env:
   REPOSITORY: 'sdk-prod'
-  ECS_Cluster: "topia-prod-sdk-apps"
   ENV: "prod"
   reponame: "${{ github.event.repository.name }}"
 
@@ -116,33 +115,8 @@ jobs:
             REF=${{ github.ref }}
             COMMIT_HASH=${{ github.sha }}
             BUILD_TIME=${{ steps.buildtime.outputs.value }}
+            NODE_VERSION=${{ vars.node_version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           provenance: false
           sbom: false
-                
-  deploy_matrix:
-    runs-on: ubuntu-latest
-    needs: Build
-    strategy:
-      matrix:
-        service: ${{ fromJson(needs.Build.outputs.service) }}
-    steps:
-      - name: Get role ARN
-        id: get_role
-        env:
-          ARN_JSON: ${{ secrets.AWS_ROLE_ARN }}
-        run: |
-          arn=$(echo "$ARN_JSON" | jq -r '.prod')
-          echo "::add-mask::$arn"
-          echo "arn=$arn" >> $GITHUB_OUTPUT
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ steps.get_role.outputs.arn }}
-          aws-region: us-east-1
-
-      - name: deploy
-        run: |
-          aws ecs update-service --cluster ${{ env.ECS_Cluster }} --service topia-${{ env.ENV }}-${{ matrix.service }}0 --force-new-deployment
-
